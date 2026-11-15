@@ -43,7 +43,8 @@ public class BlockUtils {
     }
 
     public static void tryRegrowReclaimite(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        if (!canBeReclamited(state) || state.getValue(RECLAMITE_SHARDED)
+        if (!canBeReclamited(state)
+                || state.getValue(RECLAMITE_SHARDED)
                 || state.getValue(BlockStateProperties.VERTICAL_DIRECTION) != Direction.DOWN)
             return;
         if (random.nextFloat() >= RECLAIMITE_REGROW_CHANCE)

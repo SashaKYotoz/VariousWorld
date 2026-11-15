@@ -3,7 +3,7 @@ loaderVersion = "[4,)"
 license = "AGNYA License"
 [[mods]]
 modId = "various_world"
-version = "1.2r"
+version = "1.2.1r"
 displayName = "Various World"
 displayURL = "https://sashakyotoz.github.io/sashakyotoz_dev/"
 logoFile="logo.png"

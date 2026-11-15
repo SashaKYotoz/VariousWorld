@@ -35,11 +35,13 @@ public class PointedDripstoneBlockMixin {
 
     @WrapOperation(method = "<init>", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/PointedDripstoneBlock;registerDefaultState(Lnet/minecraft/world/level/block/state/BlockState;)V"))
     private void registerDefaultState(PointedDripstoneBlock instance, BlockState blockState, Operation<Void> original) {
-        original.call(instance, blockState.setValue(BlockUtils.RECLAMITE_SHARDED, false));
+        if (blockState.hasProperty(BlockUtils.RECLAMITE_SHARDED))
+            blockState = blockState.setValue(BlockUtils.RECLAMITE_SHARDED, false);
+        original.call(instance, blockState);
     }
 
     @Inject(method = "randomTick", at = @At("HEAD"))
-    private void variousworld$regrowReclaimite(BlockState state, ServerLevel level, BlockPos pos, RandomSource random, CallbackInfo ci) {
+    private void regrowReclaimite(BlockState state, ServerLevel level, BlockPos pos, RandomSource random, CallbackInfo ci) {
         BlockUtils.tryRegrowReclaimite(state, level, pos, random);
     }
 
