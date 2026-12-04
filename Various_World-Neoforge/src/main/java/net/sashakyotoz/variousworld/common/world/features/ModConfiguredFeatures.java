@@ -3,8 +3,6 @@ package net.sashakyotoz.variousworld.common.world.features;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
-import net.minecraft.data.worldgen.features.FeatureUtils;
-import net.minecraft.data.worldgen.placement.PlacementUtils;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.random.WeightedList;
@@ -74,7 +72,7 @@ public class ModConfiguredFeatures {
                 new TwoLayersFeatureSize(0, 0, 0, OptionalInt.of(2))
         ).build());
 
-        register(context, SODALITE_WART_PATCH, Feature.RANDOM_PATCH, FeatureUtils.simplePatchConfiguration(Feature.SIMPLE_BLOCK, new SimpleBlockConfiguration(BlockStateProvider.simple(VWBlocks.SODALITE_WART.get()))));
+        register(context, SODALITE_WART_PATCH, Feature.SIMPLE_BLOCK, new SimpleBlockConfiguration(BlockStateProvider.simple(VWBlocks.SODALITE_WART.get())));
 
         register(context, SODALITE_GEODE, Feature.GEODE, new GeodeConfiguration(
                 new GeodeBlockSettings(BlockStateProvider.simple(Blocks.AIR), BlockStateProvider.simple(VWBlocks.SODALITE_BLOCK.get()),
@@ -86,12 +84,6 @@ public class ModConfiguredFeatures {
                 new GeodeCrackSettings(0.95, 2.0, 2), 0.35, 0.075,
                 true, UniformInt.of(4, 6), UniformInt.of(3, 4), UniformInt.of(1, 2), -16, 16, 0.05, 1));
 
-//        List<OreConfiguration.TargetBlockState> overworldBismuthOres = List.of(
-//                OreConfiguration.target(stoneReplaceables, ModBlocks.BISMUTH_ORE.get().defaultBlockState()),
-//                OreConfiguration.target(deepslateReplaceables, ModBlocks.BISMUTH_DEEPSLATE_ORE.get().defaultBlockState()));
-//
-//        register(context, OVERWORLD_BISMUTH_ORE_KEY, Feature.ORE, new OreConfiguration(overworldBismuthOres, 9));
-
         WeightedList.Builder<BlockState> builder = WeightedList.builder();
         for (int i = 1; i <= 4; i++) {
             for (Direction direction : Direction.Plane.HORIZONTAL) {
@@ -100,14 +92,7 @@ public class ModConfiguredFeatures {
                 );
             }
         }
-        register(
-                context,
-                JACARANDA_PETALS_PATCH,
-                Feature.FLOWER,
-                new RandomPatchConfiguration(
-                        72, 5, 2, PlacementUtils.onlyWhenEmpty(Feature.SIMPLE_BLOCK, new SimpleBlockConfiguration(new WeightedStateProvider(builder)))
-                )
-        );
+        register(context, JACARANDA_PETALS_PATCH, Feature.SIMPLE_BLOCK, new SimpleBlockConfiguration(new WeightedStateProvider(builder)));
     }
 
     public static ResourceKey<ConfiguredFeature<?, ?>> registerKey(String name) {

@@ -6,7 +6,7 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.item.ItemModelResolver;
-import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.phys.Vec3;
 import net.sashakyotoz.variousworld.common.blocks.entities.DisassemblyTableBlockEntity;
@@ -43,15 +43,15 @@ public class DisassemblyTableBlockEntityRenderer extends IBlockEntityRenderer<Di
         poseStack.translate(0, 0.01, 0);
         poseStack.scale(1.001f, 1.001f, 1.001f);
         if (!state.output.isEmpty())
-            this.renderItem(state.item3, poseStack, nodeCollector);
+            this.renderItem(state.item3, poseStack, nodeCollector, state.topLight);
         else {
             if (!state.input1.isEmpty()) {
                 poseStack.translate(0, 0, -0.025);
-                this.renderItem(state.item1, poseStack, nodeCollector);
+                this.renderItem(state.item1, poseStack, nodeCollector, state.topLight);
             }
             if (!state.input2.isEmpty()) {
                 poseStack.translate(0, 0, -0.0255);
-                this.renderItem(state.item2, poseStack, nodeCollector);
+                this.renderItem(state.item2, poseStack, nodeCollector, state.topLight);
             }
         }
         poseStack.popPose();

@@ -1,0 +1,12 @@
+{
+  "wants": {
+    "id": "various_world:crystalline_slime_ball",
+    "count": 2
+  },
+  "gives": {
+    "id": "minecraft:emerald"
+  },
+  "max_uses": 10,
+  "xp": 6,
+  "reputation_discount": 0.1
+}

@@ -1,7 +1,7 @@
 package net.sashakyotoz.variousworld.common.blocks.entities.gui;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
@@ -17,11 +17,9 @@ public class GemsmithTableScreen extends AbstractContainerScreen<GemsmithTableMe
     private final Player player;
 
     public GemsmithTableScreen(GemsmithTableMenu container, Inventory inventory, Component text) {
-        super(container, inventory, text);
+        super(container, inventory, text, 174, 164);
         this.level = inventory.player.level();
         this.player = inventory.player;
-        this.imageWidth = 174;
-        this.imageHeight = 164;
     }
 
     public static final Identifier BACKGROUND_LOCATION = VariousWorld.createVWLocation("textures/gui/gemsmith_table.png");
@@ -29,19 +27,13 @@ public class GemsmithTableScreen extends AbstractContainerScreen<GemsmithTableMe
     private static final Identifier BURN_PROGRESS = Identifier.withDefaultNamespace("container/furnace/burn_progress");
 
     @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(guiGraphics, mouseX, mouseY, partialTicks);
-        super.render(guiGraphics, mouseX, mouseY, partialTicks);
-        this.renderTooltip(guiGraphics, mouseX, mouseY);
-    }
-
-    @Override
-    protected void renderBg(GuiGraphics guiGraphics, float partialTicks, int gx, int gy) {
+    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+        super.extractBackground(guiGraphics, mouseX, mouseY, partialTicks);
         guiGraphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND_LOCATION, this.leftPos, this.topPos, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 256);
         renderIconsProgress(guiGraphics);
     }
 
-    private void renderIconsProgress(GuiGraphics graphics) {
+    private void renderIconsProgress(GuiGraphicsExtractor graphics) {
         if (getMenu().isCrafting())
             graphics.blitSprite(RenderPipelines.GUI_TEXTURED, BURN_PROGRESS, 22, 16, 22-getMenu().getScaledProgress(), 0, this.leftPos + 85, this.topPos + 48, getMenu().getScaledProgress(), 16);
         if (getMenu().getLitProgress() > 0)
@@ -49,8 +41,8 @@ public class GemsmithTableScreen extends AbstractContainerScreen<GemsmithTableMe
     }
 
     @Override
-    protected void renderLabels(GuiGraphics guiGraphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
         if (Minecraft.getInstance().getLanguageManager().getSelected().equals("en_us"))
-            guiGraphics.drawString(this.font, Component.translatable("block.various_world.gemsmith_table"), 56, 4, MapColor.COLOR_GRAY.col, false);
+            guiGraphics.text(this.font, Component.translatable("block.various_world.gemsmith_table"), 56, 4, 0xFF000000 | MapColor.COLOR_GRAY.col, false);
     }
 }

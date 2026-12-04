@@ -73,16 +73,14 @@ public class BlocksChainFeature extends Feature<BlockStateConfiguration> {
             }
 
             if (isFaceConnectedSequence(curvePositions)) {
-                // final emptiness check: make sure each position is empty
                 boolean allEmpty = true;
                 for (BlockPos p : curvePositions) {
-                    if (!level.isEmptyBlock(p)) {
+                    if (!level.getBlockState(p).isAir()) {
                         allEmpty = false;
                         break;
                     }
                 }
                 if (allEmpty) {
-                    // place blocks
                     for (BlockPos p : curvePositions) {
                         level.setBlock(p, chainState, 2);
                     }
@@ -144,7 +142,7 @@ public class BlocksChainFeature extends Feature<BlockStateConfiguration> {
         int y = a.getY();
         for (int x = minX; x <= maxX; x++) {
             for (int z = minZ; z <= maxZ; z++) {
-                if (!level.isEmptyBlock(new BlockPos(x, y, z))) return false;
+                if (!level.getBlockState(new BlockPos(x, y, z)).isAir()) return false;
             }
         }
         return true;
@@ -168,7 +166,7 @@ public class BlocksChainFeature extends Feature<BlockStateConfiguration> {
     private BlockPos findFirstNonEmpty(WorldGenLevel level, BlockPos start, Direction dir, int maxDist) {
         for (int i = 1; i <= maxDist; i++) {
             BlockPos p = start.relative(dir, i);
-            if (!level.isEmptyBlock(p)) {
+            if (!level.getBlockState(p).isAir()) {
                 return p;
             }
         }

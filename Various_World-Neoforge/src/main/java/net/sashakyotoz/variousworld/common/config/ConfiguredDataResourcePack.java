@@ -17,8 +17,6 @@ import java.io.InputStream;
 import java.util.Optional;
 import java.util.Set;
 
-//following code takes its place from magic of Lyof:
-//https://github.com/Lyof429/EndsPhantasm/blob/master/src/main/java/net/lyof/phantasm/setup/datagen/config/ConfiguredDataResourcePack.java
 public class ConfiguredDataResourcePack implements PackResources {
     public static final ConfiguredDataResourcePack INSTANCE = new ConfiguredDataResourcePack();
 

@@ -4,6 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
@@ -55,19 +56,17 @@ public class CrystalicSlimeEntity extends Slime {
         output.putInt("texture_variant", this.entityData.get(TEXTURE_DATA));
     }
 
-    public static boolean checkCrystalicSlimeSpawnRules(EntityType<CrystalicSlimeEntity> slime, LevelAccessor level, EntitySpawnReason spawnReason, BlockPos pos, RandomSource random) {
-        if (level.getDifficulty() != Difficulty.PEACEFUL) {
+    public static boolean checkCrystalicSlimeSpawnRules(EntityType<CrystalicSlimeEntity> slime, ServerLevelAccessor level, EntitySpawnReason spawnReason, BlockPos pos, RandomSource random) {
+        ServerLevel serverLevel = level.getLevel();
+        if (serverLevel.getDifficulty() != Difficulty.PEACEFUL) {
             if (EntitySpawnReason.isSpawner(spawnReason))
                 return checkMobSpawnRules(slime, level, spawnReason, pos, random);
-            if (level.getBiome(pos).is(VWBiomes.CRYSTALLINE_FOREST) && pos.getY() > 48 && pos.getY() < 72 && random.nextFloat() < 0.75F
-                    && random.nextFloat() < level.environmentAttributes().getValue(EnvironmentAttributes.SURFACE_SLIME_SPAWN_CHANCE, pos) && level.getMaxLocalRawBrightness(pos) <= random.nextInt(9))
+            if (serverLevel.getBiome(pos).is(VWBiomes.CRYSTALLINE_FOREST) && pos.getY() > 48 && pos.getY() < 72 && random.nextFloat() < 0.75F
+                    && random.nextFloat() < serverLevel.environmentAttributes().getValue(EnvironmentAttributes.SURFACE_SLIME_SPAWN_CHANCE, pos) && serverLevel.getMaxLocalRawBrightness(pos) <= random.nextInt(9))
                 return checkMobSpawnRules(slime, level, spawnReason, pos, random);
 
-            if (!(level instanceof WorldGenLevel))
-                return false;
-
-            ChunkPos chunkpos = new ChunkPos(pos);
-            boolean flag = WorldgenRandom.seedSlimeChunk(chunkpos.x, chunkpos.z, ((WorldGenLevel) level).getSeed(), 987234911L).nextInt(9) == 0;
+            ChunkPos chunkpos = ChunkPos.containing(pos);
+            boolean flag = WorldgenRandom.seedSlimeChunk(chunkpos.x(), chunkpos.z(), serverLevel.getSeed(), 987234911L).nextInt(9) == 0;
             if (random.nextInt(10) == 0 && flag && pos.getY() < 40)
                 return checkMobSpawnRules(slime, level, spawnReason, pos, random);
         }

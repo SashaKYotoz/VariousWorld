@@ -4,8 +4,8 @@
   ],
   "downfall": 0.35,
   "effects": {
-    "grass_color": 8375321,
-    "water_color": 5013401
+    "grass_color": "#7fcc19",
+    "water_color": "#4c7f99"
   },
   "features": [
     [],

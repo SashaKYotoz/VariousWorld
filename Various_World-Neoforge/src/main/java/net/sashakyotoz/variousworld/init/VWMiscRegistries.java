@@ -51,17 +51,12 @@ public class VWMiscRegistries {
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> PEACEFUL_PARTICLE = PARTICLES.register("peaceful_particle", () -> new SimpleParticleType(false));
 
     public static final DeferredRegister<RecipeSerializer<?>> RECIPE = DeferredRegister.create(Registries.RECIPE_SERIALIZER, VariousWorld.MOD_ID);
-    public static final DeferredHolder<RecipeSerializer<?>, GemsmithTransformRecipe.Serializer> GEMSMITH_TRANSFORM =
-            RECIPE.register("gemsmith_transform", GemsmithTransformRecipe.Serializer::new);
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<GemsmithTransformRecipe>> GEMSMITH_TRANSFORM =
+            RECIPE.register("gemsmith_transform", () -> new RecipeSerializer<>(GemsmithTransformRecipe.MAP_CODEC, GemsmithTransformRecipe.STREAM_CODEC));
 
     public static final DeferredRegister<RecipeType<?>> RECIPE_TYPE = DeferredRegister.create(Registries.RECIPE_TYPE, VariousWorld.MOD_ID);
     public static final DeferredHolder<RecipeType<?>, RecipeType<GemsmithTransformRecipe>> GEMSMITH_TRANSFORM_TYPE =
-            RECIPE_TYPE.register("gemsmith_transform", () -> new RecipeType<>() {
-                @Override
-                public String toString() {
-                    return "gemsmith_transform";
-                }
-            });
+            RECIPE_TYPE.register("gemsmith_transform", () -> RecipeType.simple(VariousWorld.createVWLocation("gemsmith_transform")));
 
     public static final DeferredRegister<SensorType<?>> SENSOR_TYPES = DeferredRegister.create(Registries.SENSOR_TYPE, VariousWorld.MOD_ID);
     public static final Supplier<SensorType<SpiderAttackEntitySensor>> SQUEALING_SPIDER_ATTACK_SENSOR =

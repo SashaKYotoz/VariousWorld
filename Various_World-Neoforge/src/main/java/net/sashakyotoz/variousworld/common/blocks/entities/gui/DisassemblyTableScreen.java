@@ -1,7 +1,7 @@
 package net.sashakyotoz.variousworld.common.blocks.entities.gui;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
@@ -18,11 +18,9 @@ public class DisassemblyTableScreen extends AbstractContainerScreen<DisassemblyT
     private final Player player;
 
     public DisassemblyTableScreen(DisassemblyTableMenu container, Inventory inventory, Component text) {
-        super(container, inventory, text);
+        super(container, inventory, text, 174, 164);
         this.level = inventory.player.level();
         this.player = inventory.player;
-        this.imageWidth = 174;
-        this.imageHeight = 164;
     }
 
     public static final Identifier BACKGROUND_LOCATION = VariousWorld.createVWLocation("textures/gui/disassembly_table.png");
@@ -31,19 +29,13 @@ public class DisassemblyTableScreen extends AbstractContainerScreen<DisassemblyT
     public static final Identifier PROGRESS_BAR = VariousWorld.createVWLocation("progress_bar");
 
     @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(guiGraphics, mouseX, mouseY, partialTicks);
-        super.render(guiGraphics, mouseX, mouseY, partialTicks);
-        this.renderTooltip(guiGraphics, mouseX, mouseY);
-    }
-
-    @Override
-    protected void renderBg(GuiGraphics guiGraphics, float partialTicks, int gx, int gy) {
+    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+        super.extractBackground(guiGraphics, mouseX, mouseY, partialTicks);
         guiGraphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND_LOCATION, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
         renderIconsProgress(guiGraphics);
     }
 
-    private void renderIconsProgress(GuiGraphics graphics) {
+    private void renderIconsProgress(GuiGraphicsExtractor graphics) {
         if (getMenu().isCrafting()) {
             int i = Mth.ceil(this.menu.getScaledProgress() * 17.0F);
             i = Math.min(i, 17);
@@ -57,8 +49,8 @@ public class DisassemblyTableScreen extends AbstractContainerScreen<DisassemblyT
     }
 
     @Override
-    protected void renderLabels(GuiGraphics guiGraphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
         if (Minecraft.getInstance().getLanguageManager().getSelected().equals("en_us"))
-            guiGraphics.drawString(this.font, Component.translatable("block.various_world.disassembly_table"), 44, 3, MapColor.COLOR_GRAY.col, false);
+            guiGraphics.text(this.font, Component.translatable("block.various_world.disassembly_table"), 44, 3, 0xFF000000 | MapColor.COLOR_GRAY.col, false);
     }
 }

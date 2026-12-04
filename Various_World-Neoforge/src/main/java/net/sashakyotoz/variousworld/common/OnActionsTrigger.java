@@ -1,10 +1,10 @@
 package net.sashakyotoz.variousworld.common;
 
 import com.google.common.base.Predicate;
-import com.google.common.base.Suppliers;
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.Registry;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
@@ -17,12 +17,12 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.biome.FeatureSorter;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
+import net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterList;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
@@ -35,11 +35,11 @@ import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.SurfaceRules;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.common.BasicItemListing;
+import net.neoforged.neoforge.common.util.Lazy;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
-import net.neoforged.neoforge.event.village.VillagerTradesEvent;
+import net.sashakyotoz.variousworld.VariousWorld;
 import net.sashakyotoz.variousworld.common.blocks.BlockUtils;
 import net.sashakyotoz.variousworld.common.config.ModConfigController;
 import net.sashakyotoz.variousworld.common.items.data.CrystalData;
@@ -50,6 +50,7 @@ import java.util.AbstractMap;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
 @EventBusSubscriber
@@ -187,6 +188,7 @@ public class OnActionsTrigger {
             event.getEntity().drop(VWItems.RECLAIMITE_SHARD.toStack(), false);
         }
     }
+
     @SubscribeEvent
     public static void onServerAboutToStart(ServerAboutToStartEvent event) {
         MinecraftServer server = event.getServer();
@@ -199,6 +201,7 @@ public class OnActionsTrigger {
                 ChunkGenerator chunkGenerator = levelStem.generator();
                 if (chunkGenerator.getBiomeSource() instanceof MultiNoiseBiomeSource noiseSource) {
                     List<Pair<Climate.ParameterPoint, Holder<Biome>>> parameters = new ArrayList<>(noiseSource.parameters().values());
+                    parameters.removeIf(pair -> pair.getSecond().unwrapKey().map(key -> key.identifier().getNamespace().equals(VariousWorld.MOD_ID)).orElse(false));
                     if (ModConfigController.MOD_CONFIG_VALUES != null && ModConfigController.MOD_CONFIG_VALUES.do_crystalline_forest()) {
                         parameters.add(new Pair<>(new Climate.ParameterPoint(Climate.Parameter.span(0.35f, 0.7f), Climate.Parameter.span(-0.25f, 0.35f), Climate.Parameter.span(0.1f, 0.5f), Climate.Parameter.span(-0.125f, 0.35f),
                                 Climate.Parameter.point(0f), Climate.Parameter.span(-0.64f, 0.28f), 0), biomeRegistry.getOrThrow(VWBiomes.CRYSTALLINE_FOREST)));
@@ -215,55 +218,37 @@ public class OnActionsTrigger {
                         parameters.add(new Pair<>(new Climate.ParameterPoint(Climate.Parameter.span(-1f, 1f), Climate.Parameter.span(0.5f, 1f), Climate.Parameter.span(-0.5f, 0.5f), Climate.Parameter.span(0f, 0.75f),
                                 Climate.Parameter.span(0.6f, 1.1f), Climate.Parameter.span(-1f, 1f), 0), biomeRegistry.getOrThrow(VWBiomes.RECLAIMITE_CAVES)));
                     }
-                    chunkGenerator.biomeSource = MultiNoiseBiomeSource.createFromList(new Climate.ParameterList<>(parameters));
-                    chunkGenerator.featuresPerStep = Suppliers
-                            .memoize(() -> FeatureSorter.buildFeaturesPerStep(List.copyOf(chunkGenerator.biomeSource.possibleBiomes()), biome -> chunkGenerator.generationSettingsGetter.apply(biome).features(), true));
+                    Optional<Holder<MultiNoiseBiomeSourceParameterList>> preset = noiseSource.parameters.right();
+                    if (preset.isPresent()) {
+                        preset.get().value().parameters = new Climate.ParameterList<>(parameters);
+                        chunkGenerator.biomeSource = MultiNoiseBiomeSource.createFromPreset(preset.get());
+                    } else {
+                        chunkGenerator.biomeSource = MultiNoiseBiomeSource.createFromList(new Climate.ParameterList<>(parameters));
+                    }
+                    chunkGenerator.featuresPerStep = Lazy.of(() -> FeatureSorter.buildFeaturesPerStep(List.copyOf(chunkGenerator.biomeSource.possibleBiomes()), biome -> chunkGenerator.generationSettingsGetter.apply(biome).features(), true));
                 }
                 if (chunkGenerator instanceof NoiseBasedChunkGenerator noiseGenerator) {
                     NoiseGeneratorSettings noiseGeneratorSettings = noiseGenerator.settings.value();
                     SurfaceRules.RuleSource currentRuleSource = noiseGeneratorSettings.surfaceRule();
+                    SurfaceRules.RuleSource crystallineRule = VWBiomes.preliminarySurfaceRule(VWBiomes.CRYSTALLINE_FOREST, VWBlocks.CRYSTALIC_GRASS_BLOCK.get().defaultBlockState(),
+                            VWBlocks.DIRT_WITH_CRYSTALS.get().defaultBlockState(), VWBlocks.DIRT_WITH_CRYSTALS.get().defaultBlockState());
+                    SurfaceRules.RuleSource jacarandaRule = VWBiomes.preliminarySurfaceRule(VWBiomes.BLUE_JACARANDA_MEADOW, Blocks.GRASS_BLOCK.defaultBlockState(),
+                            Blocks.COARSE_DIRT.defaultBlockState(), Blocks.CLAY.defaultBlockState());
                     if (currentRuleSource instanceof SurfaceRules.SequenceRuleSource sequenceRuleSource) {
                         List<SurfaceRules.RuleSource> surfaceRules = new ArrayList<>(sequenceRuleSource.sequence());
-                        surfaceRules.add(0, VWBiomes.preliminarySurfaceRule(VWBiomes.CRYSTALLINE_FOREST, VWBlocks.CRYSTALIC_GRASS_BLOCK.get().defaultBlockState(),
-                                VWBlocks.DIRT_WITH_CRYSTALS.get().defaultBlockState(), VWBlocks.DIRT_WITH_CRYSTALS.get().defaultBlockState()));
-                        surfaceRules.add(1, VWBiomes.preliminarySurfaceRule(VWBiomes.BLUE_JACARANDA_MEADOW, Blocks.GRASS_BLOCK.defaultBlockState(),
-                                Blocks.COARSE_DIRT.defaultBlockState(), Blocks.CLAY.defaultBlockState()));
+                        surfaceRules.removeIf(rule -> rule.equals(crystallineRule) || rule.equals(jacarandaRule));
+                        surfaceRules.add(0, crystallineRule);
+                        surfaceRules.add(1, jacarandaRule);
                         NoiseGeneratorSettings moddedNoiseGeneratorSettings = new NoiseGeneratorSettings(noiseGeneratorSettings.noiseSettings(), noiseGeneratorSettings.defaultBlock(), noiseGeneratorSettings.defaultFluid(),
                                 noiseGeneratorSettings.noiseRouter(), SurfaceRules.sequence(surfaceRules.toArray(SurfaceRules.RuleSource[]::new)), noiseGeneratorSettings.spawnTarget(), noiseGeneratorSettings.seaLevel(),
                                 noiseGeneratorSettings.disableMobGeneration(), noiseGeneratorSettings.aquifersEnabled(), noiseGeneratorSettings.oreVeinsEnabled(), noiseGeneratorSettings.useLegacyRandomSource());
-                        noiseGenerator.settings = new Holder.Direct<>(moddedNoiseGeneratorSettings);
+                        if (noiseGenerator.settings instanceof Holder.Reference<NoiseGeneratorSettings> reference)
+                            reference.value = moddedNoiseGeneratorSettings;
+                        else
+                            noiseGenerator.settings = new Holder.Direct<>(moddedNoiseGeneratorSettings, DataComponentMap.EMPTY);
                     }
                 }
             }
-        }
-    }
-
-    @SubscribeEvent
-    public static void registerTrades(VillagerTradesEvent event) {
-        if (event.getType().equals(VWVillagers.GEMSMITHER)) {
-            event.getTrades().get(1).add(new BasicItemListing(new ItemStack(Items.AMETHYST_SHARD, 4),
-                    new ItemStack(Items.EMERALD), 10, 3, 0.1f));
-            event.getTrades().get(1).add(new BasicItemListing(new ItemStack(VWItems.CRYSTALLINE_SLIME_BALL.get(), 2),
-                    new ItemStack(Items.EMERALD), 10, 6, 0.1f));
-            event.getTrades().get(2).add(new BasicItemListing(new ItemStack(Items.EMERALD, 4),
-                    new ItemStack(VWItems.SODALITE_SHARD.get()), 10, 5, 0.05f));
-            event.getTrades().get(2)
-                    .add(new BasicItemListing(new ItemStack(Items.EMERALD, 8), new ItemStack(Items.IRON_AXE),
-                            returnStackWithGem(Items.IRON_AXE.getDefaultInstance(), Items.AMETHYST_SHARD.getDefaultInstance()), 1, 8, 0.25f));
-            event.getTrades().get(3).add(new BasicItemListing(new ItemStack(Items.EMERALD), new ItemStack(Items.AMETHYST_SHARD, 2), 10, 5, 0.05f));
-            event.getTrades().get(4).add(new BasicItemListing(new ItemStack(VWItems.CRYSTALLINE_SLIME_BALL.get()), new ItemStack(Items.EMERALD, 1), new ItemStack(Items.SLIME_BALL, 2), 10, 10, 0.25f));
-            event.getTrades().get(5).add(new BasicItemListing(new ItemStack(Items.EMERALD, 11), new ItemStack(Items.DIAMOND_PICKAXE),
-                    returnStackWithGem(Items.DIAMOND_PICKAXE.getDefaultInstance(), VWItems.SODALITE_SHARD.toStack()), 1, 3, 0.15f));
-        }
-        if (event.getType().equals(VWVillagers.ARTIFACTOLOGIST)) {
-            event.getTrades().get(1).add(new BasicItemListing(new ItemStack(Items.EMERALD, 8), new ItemStack(VWItems.CRYSTALLINE_STRENGTH.get()), 8, 5, 0.1f));
-            event.getTrades().get(1).add(new BasicItemListing(new ItemStack(Items.EMERALD, 1), new ItemStack(Items.REDSTONE, 2), 8, 5, 0.1f));
-            event.getTrades().get(1).add(new BasicItemListing(new ItemStack(Items.EMERALD, 1), new ItemStack(Items.SUGAR, 2), 8, 5, 0.1f));
-            event.getTrades().get(2).add(new BasicItemListing(new ItemStack(Items.EMERALD, 1), new ItemStack(Items.GLOWSTONE, 2), 8, 5, 0.1f));
-            event.getTrades().get(2).add(new BasicItemListing(new ItemStack(Items.REDSTONE, 3), new ItemStack(Items.EMERALD), 8, 5, 0.1f));
-            event.getTrades().get(2).add(new BasicItemListing(new ItemStack(Items.GLOWSTONE, 3), new ItemStack(Items.EMERALD), 8, 5, 0.1f));
-            event.getTrades().get(3).add(new BasicItemListing(new ItemStack(VWItems.CRYSTALLINE_STRENGTH.get()), new ItemStack(Items.ECHO_SHARD), new ItemStack(Items.RECOVERY_COMPASS), 2, 5, 0.1f));
-            event.getTrades().get(4).add(new BasicItemListing(new ItemStack(Items.EMERALD, 16), new ItemStack(VWBlocks.ARTIFACT_TABLE.get()), 1, 5, 0.1f));
         }
     }
 }

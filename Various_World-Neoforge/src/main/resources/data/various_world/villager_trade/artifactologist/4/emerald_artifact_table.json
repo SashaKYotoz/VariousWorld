@@ -1,0 +1,12 @@
+{
+  "wants": {
+    "id": "minecraft:emerald",
+    "count": 16
+  },
+  "gives": {
+    "id": "various_world:artifact_table"
+  },
+  "max_uses": 1,
+  "xp": 5,
+  "reputation_discount": 0.1
+}

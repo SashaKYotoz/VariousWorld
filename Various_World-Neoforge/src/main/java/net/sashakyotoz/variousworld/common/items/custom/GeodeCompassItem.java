@@ -34,7 +34,7 @@ public class GeodeCompassItem extends Item {
         if (player.level() instanceof ServerLevel serverLevel && itemStack.has(VWMiscRegistries.GEODE_COMPASS_DATA.get())) {
             BlockPos pos = findNearestAmethystCluster(player, serverLevel, 512);
             if (pos == null)
-                player.displayClientMessage(Component.translatable("message.various_world.geode_not_found"), true);
+                player.sendOverlayMessage(Component.translatable("message.various_world.geode_not_found"));
             else
                 itemStack.set(VWMiscRegistries.GEODE_COMPASS_DATA.get(), new GeodeCompassData(new GlobalPos(serverLevel.getLevel().dimension(), pos)));
         }

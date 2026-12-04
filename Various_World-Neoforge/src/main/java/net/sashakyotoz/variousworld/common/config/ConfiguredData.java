@@ -15,9 +15,6 @@ import java.util.*;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
-//a bit of tweaks to Lyof's magic:
-//https://github.com/Lyof429/EndsPhantasm/blob/master/src/main/java/net/lyof/phantasm/setup/datagen/config/ConfiguredData.java
-
 public class ConfiguredData {
     private static final Gson gson = new GsonBuilder().setPrettyPrinting().create();
     public static final String[] toolNames = {"sword", "pickaxe", "axe", "shovel", "hoe"};
@@ -48,7 +45,6 @@ public class ConfiguredData {
     protected static void register(Identifier target, Supplier<Boolean> enabled, Function<JsonElement, String> provider) {
         INSTANCES.add(new ConfiguredData(target, enabled, provider));
     }
-
 
     public static void register() {
         supplyCrystalJson();
@@ -197,7 +193,6 @@ public class ConfiguredData {
             }
         });
     }
-
 
     private static JsonObject missingRecipeJson(String toolName, String gemName) {
         JsonObject root = new JsonObject();

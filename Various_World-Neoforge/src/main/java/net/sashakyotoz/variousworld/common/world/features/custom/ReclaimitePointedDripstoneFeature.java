@@ -4,8 +4,9 @@ import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.PointedDripstoneBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -23,8 +24,9 @@ public class ReclaimitePointedDripstoneFeature extends Feature<PointedDripstoneC
         super(codec);
     }
 
+    @Override
     public boolean place(FeaturePlaceContext<PointedDripstoneConfiguration> context) {
-        LevelAccessor levelaccessor = context.level();
+        WorldGenLevel levelaccessor = context.level();
         BlockPos blockpos = context.origin();
         RandomSource randomsource = context.random();
         PointedDripstoneConfiguration pointeddripstoneconfiguration = context.config();
@@ -40,7 +42,7 @@ public class ReclaimitePointedDripstoneFeature extends Feature<PointedDripstoneC
         }
     }
 
-    private static Optional<Direction> getTipDirection(LevelAccessor level, BlockPos pos, RandomSource random) {
+    private static Optional<Direction> getTipDirection(WorldGenLevel level, BlockPos pos, RandomSource random) {
         boolean flag = isDripstoneBase(level.getBlockState(pos.above()));
         boolean flag1 = isDripstoneBase(level.getBlockState(pos.below()));
         if (flag && flag1) {
@@ -52,7 +54,7 @@ public class ReclaimitePointedDripstoneFeature extends Feature<PointedDripstoneC
         }
     }
 
-    private static void createPatchOfDripstoneBlocks(LevelAccessor level, RandomSource random, BlockPos pos, PointedDripstoneConfiguration config) {
+    private static void createPatchOfDripstoneBlocks(WorldGenLevel level, RandomSource random, BlockPos pos, PointedDripstoneConfiguration config) {
         placeDripstoneBlockIfPossible(level, pos);
 
         for (Direction direction : Direction.Plane.HORIZONTAL) {
@@ -84,12 +86,12 @@ public class ReclaimitePointedDripstoneFeature extends Feature<PointedDripstoneC
             blockSetter.accept(createPointedDripstone(direction, DripstoneThickness.TIP, random.nextFloat() > 0.2));
     }
 
-    protected static void growPointedDripstone(LevelAccessor level, BlockPos pos, Direction direction, RandomSource random, int height) {
+    protected static void growPointedDripstone(WorldGenLevel level, BlockPos pos, Direction direction, RandomSource random, int height) {
         if (isDripstoneBase(level.getBlockState(pos.relative(direction.getOpposite())))) {
             BlockPos.MutableBlockPos blockpos$mutableblockpos = pos.mutable();
             buildBaseToTipColumn(direction, height, random, (state) -> {
                 if (state.is(Blocks.POINTED_DRIPSTONE)) {
-                    state = state.setValue(PointedDripstoneBlock.WATERLOGGED, level.isWaterAt(blockpos$mutableblockpos));
+                    state = state.setValue(PointedDripstoneBlock.WATERLOGGED, level.getFluidState(blockpos$mutableblockpos).is(FluidTags.WATER));
                 }
 
                 level.setBlock(blockpos$mutableblockpos, state, 2);
@@ -99,7 +101,7 @@ public class ReclaimitePointedDripstoneFeature extends Feature<PointedDripstoneC
 
     }
 
-    protected static void placeDripstoneBlockIfPossible(LevelAccessor level, BlockPos pos) {
+    protected static void placeDripstoneBlockIfPossible(WorldGenLevel level, BlockPos pos) {
         BlockState blockstate = level.getBlockState(pos);
         if (blockstate.is(BlockTags.DRIPSTONE_REPLACEABLE))
             level.setBlock(pos, Blocks.DRIPSTONE_BLOCK.defaultBlockState(), 2);

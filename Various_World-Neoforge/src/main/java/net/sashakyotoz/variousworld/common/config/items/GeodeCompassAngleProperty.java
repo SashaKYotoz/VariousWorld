@@ -6,7 +6,7 @@ import net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemMode
 import net.minecraft.world.entity.ItemOwner;
 import net.minecraft.world.item.ItemStack;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 public record GeodeCompassAngleProperty(GeodeCompassAngleState state) implements RangeSelectItemModelProperty {
     public static final MapCodec<GeodeCompassAngleProperty> MAP_CODEC = GeodeCompassAngleState.MAP_CODEC.xmap(GeodeCompassAngleProperty::new, (s) -> s.state);

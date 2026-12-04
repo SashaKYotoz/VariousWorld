@@ -1,18 +1,17 @@
 package net.sashakyotoz.variousworld.client;
 
-import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.blockentity.HangingSignRenderer;
-import net.minecraft.client.renderer.blockentity.SignRenderer;
-import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
-import net.minecraft.world.level.block.Block;
+import net.minecraft.client.renderer.blockentity.StandingSignRenderer;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
-import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.client.event.RegisterRangeSelectItemModelPropertyEvent;
+import net.neoforged.neoforge.client.event.RegisterSelectItemModelPropertyEvent;
+import net.sashakyotoz.variousworld.VariousWorld;
 import net.sashakyotoz.variousworld.client.models.CrystalicSlimeModel;
 import net.sashakyotoz.variousworld.client.models.SquealingSpiderModel;
 import net.sashakyotoz.variousworld.client.models.WanderingZombieModel;
@@ -25,17 +24,18 @@ import net.sashakyotoz.variousworld.common.blocks.entities.gui.DisassemblyTableS
 import net.sashakyotoz.variousworld.common.blocks.entities.gui.GemsmithTableScreen;
 import net.sashakyotoz.variousworld.common.blocks.entities.render.ArtifactTableBlockEntityRenderer;
 import net.sashakyotoz.variousworld.common.blocks.entities.render.DisassemblyTableBlockEntityRenderer;
+import net.sashakyotoz.variousworld.common.config.items.CrystalItemModelProperty;
+import net.sashakyotoz.variousworld.common.config.items.GeodeCompassAngleProperty;
 import net.sashakyotoz.variousworld.init.VWBlocks;
 import net.sashakyotoz.variousworld.init.VWEntities;
 import net.sashakyotoz.variousworld.init.VWMiscRegistries;
-import net.sashakyotoz.variousworld.init.VWRegistryHelper;
 
 @EventBusSubscriber(value = Dist.CLIENT)
 public class VariousWorldClient {
 
     @SubscribeEvent
     public static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerBlockEntityRenderer(VWBlocks.MOD_SIGN.get(), SignRenderer::new);
+        event.registerBlockEntityRenderer(VWBlocks.MOD_SIGN.get(), StandingSignRenderer::new);
         event.registerBlockEntityRenderer(VWBlocks.MOD_HANGING_SIGN.get(), HangingSignRenderer::new);
         event.registerBlockEntityRenderer(VWBlocks.ARTIFACT_TABLE_BE.get(), ArtifactTableBlockEntityRenderer::new);
         event.registerBlockEntityRenderer(VWBlocks.DISASSEMBLY_TABLE_BE.get(), DisassemblyTableBlockEntityRenderer::new);
@@ -61,15 +61,20 @@ public class VariousWorldClient {
     }
 
     @SubscribeEvent
+    public static void registerSelectProperties(RegisterSelectItemModelPropertyEvent event) {
+        event.register(VariousWorld.createVWLocation("crystal"), CrystalItemModelProperty.TYPE);
+    }
+
+    @SubscribeEvent
+    public static void registerRangeProperties(RegisterRangeSelectItemModelPropertyEvent event) {
+        event.register(VariousWorld.createVWLocation("geode_compass"), GeodeCompassAngleProperty.MAP_CODEC);
+    }
+
+    @SubscribeEvent
     public static void clientSetUp(FMLClientSetupEvent event) {
-        for (DeferredBlock block : VWRegistryHelper.BLOCK_CUTOUT)
-            ItemBlockRenderTypes.setRenderLayer((Block) block.get(), ChunkSectionLayer.CUTOUT);
-        for (DeferredBlock block : VWRegistryHelper.BLOCK_TRANSLUCENT)
-            ItemBlockRenderTypes.setRenderLayer((Block) block.get(), ChunkSectionLayer.TRANSLUCENT);
         event.enqueueWork(() -> {
             Sheets.addWoodType(ModWoodType.CRYSTALIC_OAK);
             Sheets.addWoodType(ModWoodType.BLUE_JACARANDA);
-            VWItemProperties.init();
         });
     }
 }

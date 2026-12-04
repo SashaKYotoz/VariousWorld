@@ -1,0 +1,33 @@
+{
+  "wants": {
+    "id": "minecraft:emerald",
+    "count": 11
+  },
+  "additional_wants": {
+    "id": "minecraft:diamond_pickaxe"
+  },
+  "gives": {
+    "id": "minecraft:diamond_pickaxe",
+    "components": {
+      "various_world:crystal_data": {
+        "crystal_stack": {
+          "id": "various_world:supply_crystal",
+          "count": 1,
+          "components": {
+            "various_world:supply_crystal_data": {
+              "crystal_stack": {
+                "id": "various_world:sodalite_shard",
+                "count": 1
+              },
+              "tool_type": "pickaxe"
+            }
+          }
+        },
+        "crystal_durability": 128
+      }
+    }
+  },
+  "max_uses": 1,
+  "xp": 3,
+  "reputation_discount": 0.15
+}

@@ -1,0 +1,33 @@
+{
+  "wants": {
+    "id": "minecraft:emerald",
+    "count": 8
+  },
+  "additional_wants": {
+    "id": "minecraft:iron_axe"
+  },
+  "gives": {
+    "id": "minecraft:iron_axe",
+    "components": {
+      "various_world:crystal_data": {
+        "crystal_stack": {
+          "id": "various_world:supply_crystal",
+          "count": 1,
+          "components": {
+            "various_world:supply_crystal_data": {
+              "crystal_stack": {
+                "id": "minecraft:amethyst_shard",
+                "count": 1
+              },
+              "tool_type": "axe"
+            }
+          }
+        },
+        "crystal_durability": 72
+      }
+    }
+  },
+  "max_uses": 1,
+  "xp": 8,
+  "reputation_discount": 0.25
+}

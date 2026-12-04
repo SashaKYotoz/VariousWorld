@@ -27,7 +27,6 @@ public class VWBiomes {
     public static void bootstrap(BootstrapContext<Biome> context) {
         context.register(CRYSTALLINE_FOREST, crystallineForest(context));
         context.register(BLUE_JACARANDA_MEADOW, jacarandaMeadow(context));
-//        context.register(RECLAIMITE_CAVES, reclaimiteCaves(context));
     }
 
     public static Biome crystallineForest(BootstrapContext<Biome> context) {

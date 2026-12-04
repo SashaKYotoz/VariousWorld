@@ -16,4 +16,5 @@ public class TableBlockRenderState extends BlockEntityRenderState {
 
     public int progress = 0;
     public boolean hasRecipe = false;
+    public int topLight = 0xF000F0;
 }

@@ -11,22 +11,23 @@ import net.minecraft.world.entity.ai.sensing.Sensor;
 import net.minecraft.world.entity.monster.spider.Spider;
 
 import java.util.Collection;
-import java.util.List;
 import java.util.Set;
 
 public class SpiderAttackEntitySensor extends NearestLivingEntitySensor<Spider> {
 
+    @Override
     public Set<MemoryModuleType<?>> requires() {
-        return ImmutableSet.copyOf(Iterables.concat(super.requires(), List.of(MemoryModuleType.NEAREST_ATTACKABLE)));
+        return ImmutableSet.copyOf(Iterables.concat(super.requires(), SquealingSpiderAi.MEMORY_TYPES));
     }
 
+    @Override
     protected void doTick(ServerLevel level, Spider spider) {
         super.doTick(level, spider);
         spider.getBrain().getMemory(MemoryModuleType.NEAREST_LIVING_ENTITIES)
                 .stream().flatMap(Collection::stream)
                 .filter(EntitySelector.NO_CREATIVE_OR_SPECTATOR)
                 .filter(EntitySelector.ENTITY_NOT_BEING_RIDDEN)
-                .filter((entity) -> !entity.getType().is(EntityTypeTags.ARTHROPOD))
+                .filter((entity) -> !entity.is(EntityTypeTags.ARTHROPOD))
                 .filter((attackable) -> Sensor.isEntityAttackable(level, spider, attackable))
                 .findFirst().ifPresentOrElse((living) ->
                                 spider.getBrain().setMemory(MemoryModuleType.NEAREST_ATTACKABLE, living),

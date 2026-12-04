@@ -23,10 +23,7 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.sashakyotoz.variousworld.VariousWorld;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
@@ -351,13 +348,16 @@ public class VWRegistryHelper {
     public static final DeferredHolder<CreativeModeTab, ?> VARIOUS_WORLD_TAB = CREATIVE_MODE_TABS.register("various_world_tab",
             () -> CreativeModeTab.builder().icon(() -> new ItemStack(VWBlocks.BLUE_JACARANDA_SAPLING))
                     .title(Component.translatable("creativetab.various_world_tab")).displayItems((pParameters, tabData) -> {
+                        Set<Item> tabItems = new LinkedHashSet<>();
                         BLOCKS.getEntries().forEach(block -> {
                             if (!block.getRegisteredName().contains("pot"))
-                                tabData.accept(block.get().asItem());
+                                tabItems.add(block.get().asItem());
                         });
                         ITEMS.getEntries().forEach(item -> {
                             if (!item.is(VWItems.SUPPLY_CRYSTAL.getId()) && !item.getRegisteredName().contains("sign") && !item.getRegisteredName().contains("pot"))
-                                tabData.accept(item.get().asItem());
+                                tabItems.add(item.get().asItem());
                         });
+                        tabItems.remove(Items.AIR);
+                        tabItems.forEach(tabData::accept);
                     }).build());
 }

@@ -198,18 +198,15 @@ public class DisassemblyTableBlockEntity extends BaseContainerBlockEntity {
     private void craftItem(Level level, DisassemblyTableBlockEntity blockEntity) {
         ItemStack inputStack = blockEntity.itemHandler.getStackInSlot(3);
         Recipe<?>[] recipes = getRecipesFor(inputStack, level);
+        if (recipes.length == 0)
+            return;
         Recipe<?> recipe = Arrays.stream(recipes).filter(recipe1 -> recipe1.placementInfo().ingredients().size() > 1).findFirst().orElse(recipes[0]);
-        if (recipe instanceof ShapedRecipe recipe1 && isRecipeValid(recipe1)) {
+        if ((recipe instanceof ShapedRecipe || recipe instanceof ShapelessRecipe) && isRecipeValid(recipe)) {
+            List<Ingredient> ingredients = recipe.placementInfo().ingredients();
             blockEntity.removeItem(3, 1);
-            blockEntity.setItem(1, recipe1.placementInfo().ingredients().getFirst().getValues().get(0).value().getDefaultInstance());
-            if (recipe.placementInfo().ingredients().size() > 1)
-                blockEntity.setItem(2, recipe1.placementInfo().ingredients().getLast().getValues().get(0).value().getDefaultInstance());
-        }
-        if (recipe instanceof ShapelessRecipe recipe1 && isRecipeValid(recipe1)) {
-            blockEntity.removeItem(3, 1);
-            blockEntity.setItem(1, recipe1.placementInfo().ingredients().getFirst().getValues().get(0).value().getDefaultInstance());
-            if (recipe.placementInfo().ingredients().size() > 1)
-                blockEntity.setItem(2, recipe1.placementInfo().ingredients().getLast().getValues().get(0).value().getDefaultInstance());
+            blockEntity.setItem(1, ingredientToRepresentativeStack(ingredients.getFirst()));
+            if (ingredients.size() > 1)
+                blockEntity.setItem(2, ingredientToRepresentativeStack(ingredients.getLast()));
         }
         if (level instanceof ServerLevel serverLevel)
             serverLevel.sendBlockUpdated(blockEntity.getBlockPos(), blockEntity.getBlockState(), blockEntity.getBlockState(), 3);
@@ -233,13 +230,13 @@ public class DisassemblyTableBlockEntity extends BaseContainerBlockEntity {
         for (RecipeHolder<?> holder : serverLevel.recipeAccess().getRecipes()) {
             if (holder.value() instanceof CraftingRecipe recipe) {
                 List<Ingredient> ingredients = recipe.placementInfo().ingredients();
-                if (!ingredients.isEmpty()){
+                if (!ingredients.isEmpty()) {
                     List<ItemStack> stacks = ingredients.stream()
                             .map(this::ingredientToRepresentativeStack)
                             .collect(Collectors.toList());
                     ensureSizeNine(stacks);
                     CraftingInput input = CraftingInput.of(3, 3, stacks);
-                    if (matches(inputStack, recipe.assemble(input, level.registryAccess())))
+                    if (matches(inputStack, recipe.assemble(input)))
                         recipes.add(recipe);
                 }
             }

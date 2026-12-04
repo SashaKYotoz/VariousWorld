@@ -1,6 +1,5 @@
 package net.sashakyotoz.variousworld.common.entities;
 
-import com.mojang.serialization.Dynamic;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -26,7 +25,6 @@ import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.ai.navigation.WallClimberNavigation;
 import net.minecraft.world.entity.monster.spider.Spider;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RenderShape;
@@ -35,7 +33,7 @@ import net.minecraft.world.phys.Vec3;
 import net.sashakyotoz.variousworld.common.OnActionsTrigger;
 import net.sashakyotoz.variousworld.common.entities.brain.SquealingSpiderAi;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 import java.util.Optional;
 
 public class SquealingSpiderEntity extends Spider {
@@ -77,19 +75,14 @@ public class SquealingSpiderEntity extends Spider {
     }
 
     @Override
-    protected Brain<?> makeBrain(Dynamic<?> dynamic) {
-        return SquealingSpiderAi.makeBrain(this, this.brainProvider().makeBrain(dynamic));
+    protected Brain<SquealingSpiderEntity> makeBrain(Brain.Packed packedBrain) {
+        return SquealingSpiderAi.makeBrain(this, packedBrain);
     }
 
     @SuppressWarnings("unchecked")
     @Override
     public Brain<SquealingSpiderEntity> getBrain() {
         return (Brain<SquealingSpiderEntity>) super.getBrain();
-    }
-
-    @Override
-    protected Brain.Provider<SquealingSpiderEntity> brainProvider() {
-        return Brain.provider(SquealingSpiderAi.MEMORY_TYPES, SquealingSpiderAi.SENSOR_TYPES);
     }
 
     @Override
@@ -104,6 +97,7 @@ public class SquealingSpiderEntity extends Spider {
         }
     }
 
+    @Override
     protected PathNavigation createNavigation(Level level) {
         return new WallClimberNavigation(this, level);
     }
@@ -167,7 +161,7 @@ public class SquealingSpiderEntity extends Spider {
             this.slide.stop();
         }
 
-        this.soundTick = this.soundTick == 0 ? this.random.nextIntBetweenInclusive(1, 80) : this.soundTick - 1;
+        this.soundTick = this.soundTick == 0 ? this.getRandom().nextIntBetweenInclusive(1, 80) : this.soundTick - 1;
         if (this.soundTick == 0) {
             this.playWhirlSound();
         }
@@ -218,8 +212,8 @@ public class SquealingSpiderEntity extends Spider {
     }
 
     public void playWhirlSound() {
-        float f = 0.7F + 0.4F * this.random.nextFloat();
-        float f1 = 0.8F + 0.2F * this.random.nextFloat();
+        float f = 0.7F + 0.4F * this.getRandom().nextFloat();
+        float f1 = 0.8F + 0.2F * this.getRandom().nextFloat();
         this.level().playLocalSound(this, SoundEvents.BREEZE_WHIRL, this.getSoundSource(), f1, f);
     }
 
@@ -253,7 +247,7 @@ public class SquealingSpiderEntity extends Spider {
         return this.getEyeHeight();
     }
 
-    public boolean causeFallDamage(float fallDistance, float multiplier, DamageSource source) {
+    public boolean causeFallDamage(double fallDistance, float multiplier, DamageSource source) {
         if (fallDistance > 3.5F) {
             this.playSound(SoundEvents.BREEZE_LAND, 1.2F, 0.2F);
             return false;
@@ -263,7 +257,7 @@ public class SquealingSpiderEntity extends Spider {
     }
 
     @Override
-    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason spawnReason, @org.jetbrains.annotations.Nullable SpawnGroupData spawnGroupData) {
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason spawnReason, @Nullable SpawnGroupData spawnGroupData) {
         RandomSource randomsource = level.getRandom();
         SquealingSpiderAi.initMemories(this, randomsource);
         return super.finalizeSpawn(level, difficulty, spawnReason, spawnGroupData);
@@ -278,15 +272,16 @@ public class SquealingSpiderEntity extends Spider {
         return this.getTargetFromBrain();
     }
 
-    public static boolean checkSquealingSpiderSpawnRules(EntityType<SquealingSpiderEntity> spider, LevelAccessor level, EntitySpawnReason spawnType, BlockPos pos, RandomSource random) {
+    public static boolean checkSquealingSpiderSpawnRules(EntityType<SquealingSpiderEntity> spider, ServerLevelAccessor level, EntitySpawnReason spawnType, BlockPos pos, RandomSource random) {
         if (EntitySpawnReason.isSpawner(spawnType))
             return checkMobSpawnRules(spider, level, spawnType, pos, random);
         else {
-            if (level.getDifficulty() != Difficulty.PEACEFUL) {
+            ServerLevel serverLevel = level.getLevel();
+            if (serverLevel.getDifficulty() != Difficulty.PEACEFUL) {
                 BlockPos posAbove = pos.above();
                 BlockPos posBelow = pos.below();
                 if (pos.getY() < 32)
-                    return level.getBlockState(posBelow).isValidSpawn(level, posBelow, spider) || level.getBlockState(posAbove).canOcclude();
+                    return serverLevel.getBlockState(posBelow).isValidSpawn(serverLevel, posBelow, spider) || serverLevel.getBlockState(posAbove).canOcclude();
             }
             return false;
         }

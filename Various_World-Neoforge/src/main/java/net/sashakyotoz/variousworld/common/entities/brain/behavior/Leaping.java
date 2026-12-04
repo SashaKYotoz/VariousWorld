@@ -124,7 +124,7 @@ public class Leaping extends Behavior<SquealingSpiderEntity> {
 
     protected void finishRam(ServerLevel level, SquealingSpiderEntity owner) {
         level.broadcastEntityEvent(owner, (byte) 59);
-        owner.getBrain().setMemory(MemoryModuleType.RAM_COOLDOWN_TICKS, this.getTimeBetweenLeaping.apply(owner).sample(level.random));
+        owner.getBrain().setMemory(MemoryModuleType.RAM_COOLDOWN_TICKS, this.getTimeBetweenLeaping.apply(owner).sample(level.getRandom()));
         owner.getBrain().eraseMemory(MemoryModuleType.RAM_TARGET);
     }
 }

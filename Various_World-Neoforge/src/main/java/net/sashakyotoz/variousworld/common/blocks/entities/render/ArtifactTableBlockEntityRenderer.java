@@ -6,7 +6,7 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.item.ItemModelResolver;
-import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.phys.Vec3;
 import net.sashakyotoz.variousworld.common.blocks.entities.ArtifactTableBlockEntity;
@@ -39,10 +39,10 @@ public class ArtifactTableBlockEntityRenderer extends IBlockEntityRenderer<Artif
             poseStack.scale(0.5f, 0.5f, 0.5f);
             poseStack.translate(1f, 1.55f, 1f);
             poseStack.mulPose(Axis.XP.rotationDegrees(90));
-            this.renderItem(state.item, poseStack, nodeCollector);
+            this.renderItem(state.item, poseStack, nodeCollector, state.topLight);
             poseStack.translate(0, 0.01, 0);
             poseStack.scale(1.001f, 1.001f, 1.001f);
-            this.renderItem(state.item1, poseStack, nodeCollector);
+            this.renderItem(state.item1, poseStack, nodeCollector, state.topLight);
             poseStack.popPose();
         }
     }

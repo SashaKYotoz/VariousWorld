@@ -1,15 +1,12 @@
-modLoader = "javafml"
-loaderVersion = "[5,)"
 license = "AGNYA License"
+
 [[mods]]
 modId = "various_world"
 version = "1.1.1r"
 displayName = "Various World"
 displayURL = "https://sashakyotoz.github.io/sashakyotoz_dev/"
-
 logoFile = "logo.png"
 authors = "SashaKYotoz"
-
 description = '''Across world and its beauty!'''
 
 [[mixins]]
@@ -17,16 +14,17 @@ config = "various_world.mixins.json"
 
 [[accessTransformers]]
 file = "META-INF/accesstransformer.cfg"
+
 [[dependencies.various_world]]
 modId = "neoforge"
 type = "required"
-versionRange = "[21,)"
+versionRange = "[26.1.2.112,)"
 ordering = "NONE"
 side = "BOTH"
 
 [[dependencies.various_world]]
 modId = "minecraft"
 type = "required"
-versionRange = "[1.21.11, 26.1)"
+versionRange = "[26.1.2,26.2)"
 ordering = "NONE"
 side = "BOTH"

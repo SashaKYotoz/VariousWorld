@@ -9,7 +9,7 @@ Status: **Stable**
 "Various World" - expansion oriented Minecraft mod for Forge(and NeoForge in future), that try to expanse Minecraft content in general:
 New difficulties, tools and materials, materials and workbenches, to fit its slogan - Across world and its beauty!
 
-![](https://media.forgecdn.net/attachments/description/544497/description_7f2908a8-1a25-4c79-837a-7e41a23aa084.png)
+![](https://media.forgecdn.net/attachments/description/544497/description_a300e873-3f25-4a59-b18d-305e26ed4122.png)
 
 <hr>
 

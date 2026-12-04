@@ -4,14 +4,13 @@ import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
-import net.neoforged.fml.loading.FMLLoader;
+import net.neoforged.fml.loading.FMLEnvironment;
 import net.sashakyotoz.variousworld.common.config.ConfiguredData;
 import net.sashakyotoz.variousworld.common.config.ModConfigController;
 import net.sashakyotoz.variousworld.init.*;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-//ctrl+shift+r
 @Mod("various_world")
 public class VariousWorld {
     public static final Logger LOGGER = LogManager.getLogger(VariousWorld.class);
@@ -34,8 +33,9 @@ public class VariousWorld {
     public static Identifier createVWLocation(String path) {
         return Identifier.fromNamespaceAndPath(MOD_ID, path);
     }
+
     public static <T> void log(T message) {
-        if (FMLLoader.getCurrent().isProduction())
+        if (FMLEnvironment.isProduction())
             LOGGER.info(String.valueOf(message));
     }
 }

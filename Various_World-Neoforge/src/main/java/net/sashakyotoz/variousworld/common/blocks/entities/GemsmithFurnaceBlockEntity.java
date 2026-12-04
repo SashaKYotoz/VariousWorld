@@ -19,7 +19,7 @@ public class GemsmithFurnaceBlockEntity extends BlockEntity {
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        fuel = input.getInt("furnace.progress").get();
+        fuel = input.getIntOr("furnace.progress", 0);
     }
 
     @Override

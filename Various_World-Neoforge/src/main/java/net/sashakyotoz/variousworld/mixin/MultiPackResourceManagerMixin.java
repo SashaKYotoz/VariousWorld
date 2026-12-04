@@ -4,10 +4,10 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.MultiPackResourceManager;
 import net.minecraft.server.packs.resources.Resource;
+import net.sashakyotoz.variousworld.VariousWorld;
 import net.sashakyotoz.variousworld.common.config.ConfiguredData;
 import net.sashakyotoz.variousworld.common.config.ConfiguredDataResourcePack;
 import net.sashakyotoz.variousworld.common.config.IResourceExistence;
-import org.apache.commons.io.input.CharSequenceInputStream;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -15,15 +15,14 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.nio.charset.Charset;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Predicate;
-
-//following code takes its place from EP of genius of Lyof:
-//https://github.com/Lyof429/EndsPhantasm/blob/master/src/main/java/net/lyof/phantasm/mixin/LifecycledResourceManagerImplMixin.java
 
 @Mixin(MultiPackResourceManager.class)
 public class MultiPackResourceManagerMixin implements IResourceExistence {
@@ -34,22 +33,20 @@ public class MultiPackResourceManagerMixin implements IResourceExistence {
 
     @Unique
     private static Resource readAndApply(Optional<Resource> resource, ConfiguredData data) {
-//        VariousWorld.LOGGER.info("Applying configured data: {}", data.target);
-
         String result = "";
         if (resource.isEmpty())
             result = data.apply(null);
         else {
-            try {
-                result = data.apply(new String(resource.get().open().readAllBytes()));
+            try (InputStream stream = resource.get().open()) {
+                result = data.apply(new String(stream.readAllBytes(), StandardCharsets.UTF_8));
             } catch (IOException e) {
-                e.printStackTrace();
+                VariousWorld.LOGGER.error("Failed to read configured resource {}", data.target, e);
             }
         }
 
         String finalResult = result;
         return new Resource(ConfiguredDataResourcePack.INSTANCE,
-                () -> new CharSequenceInputStream(finalResult, Charset.defaultCharset()));
+                () -> new ByteArrayInputStream(finalResult.getBytes(StandardCharsets.UTF_8)));
     }
 
     @Unique

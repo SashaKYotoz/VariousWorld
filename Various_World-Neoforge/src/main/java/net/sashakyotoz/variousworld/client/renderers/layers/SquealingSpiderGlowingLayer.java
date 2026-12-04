@@ -12,7 +12,7 @@ import net.sashakyotoz.variousworld.client.models.SquealingSpiderModel;
 import net.sashakyotoz.variousworld.client.models.states.SquealingSpiderRenderState;
 
 public class SquealingSpiderGlowingLayer extends RenderLayer<SquealingSpiderRenderState, SquealingSpiderModel> {
-    private static final RenderType SPIDER_EYES = RenderTypes.breezeEyes(VariousWorld.createVWLocation("textures/entity/squealing_spider/squealing_spider_glow_parts.png"));
+    private static final RenderType SPIDER_EYES = RenderTypes.eyes(VariousWorld.createVWLocation("textures/entity/squealing_spider/squealing_spider_glow_parts.png"));
 
     public SquealingSpiderGlowingLayer(RenderLayerParent<SquealingSpiderRenderState, SquealingSpiderModel> parent) {
         super(parent);
@@ -20,6 +20,6 @@ public class SquealingSpiderGlowingLayer extends RenderLayer<SquealingSpiderRend
 
     @Override
     public void submit(PoseStack poseStack, SubmitNodeCollector nodeCollector, int packedLight, SquealingSpiderRenderState renderState, float v, float v1) {
-        nodeCollector.order(1).submitModel(this.getParentModel(), renderState, poseStack, SPIDER_EYES, packedLight, OverlayTexture.NO_OVERLAY, -1, null, renderState.outlineColor, null);
+        nodeCollector.order(1).submitModel(this.getParentModel(), renderState, poseStack, SPIDER_EYES, packedLight, OverlayTexture.NO_OVERLAY, renderState.outlineColor, null);
     }
 }

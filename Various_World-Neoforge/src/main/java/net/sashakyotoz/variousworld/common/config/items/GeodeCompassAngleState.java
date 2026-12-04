@@ -18,20 +18,28 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.sashakyotoz.variousworld.init.VWMiscRegistries;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 public class GeodeCompassAngleState extends NeedleDirectionHelper {
-    public static final MapCodec<GeodeCompassAngleState> MAP_CODEC = RecordCodecBuilder.mapCodec((instance) -> instance.group(Codec.BOOL.optionalFieldOf("wobble", true).forGetter(NeedleDirectionHelper::wobble), GeodeCompassAngleState.CompassTarget.CODEC.fieldOf("target").forGetter(GeodeCompassAngleState::target)).apply(instance, GeodeCompassAngleState::new));
+    public static final MapCodec<GeodeCompassAngleState> MAP_CODEC = RecordCodecBuilder.mapCodec((instance) -> instance.group(Codec.BOOL.optionalFieldOf("wobble", true).forGetter(GeodeCompassAngleState::wobbleEnabled), GeodeCompassAngleState.CompassTarget.CODEC.fieldOf("target").forGetter(GeodeCompassAngleState::target)).apply(instance, GeodeCompassAngleState::new));
     private final NeedleDirectionHelper.Wobbler wobbler = this.newWobbler(0.8F);
     private final NeedleDirectionHelper.Wobbler noTargetWobbler = this.newWobbler(0.8F);
     private final GeodeCompassAngleState.CompassTarget compassTarget;
     private final RandomSource random = RandomSource.create();
 
+    private final boolean wobbleEnabled;
+
     public GeodeCompassAngleState(boolean wobble, GeodeCompassAngleState.CompassTarget compassTarget) {
         super(wobble);
+        this.wobbleEnabled = wobble;
         this.compassTarget = compassTarget;
     }
 
+    protected boolean wobbleEnabled() {
+        return this.wobbleEnabled;
+    }
+
+    @Override
     protected float calculate(ItemStack stack, ClientLevel level, int seed, @Nullable ItemOwner owner) {
         GlobalPos globalpos = this.compassTarget.get(level, stack, owner);
         long i = level.getGameTime();

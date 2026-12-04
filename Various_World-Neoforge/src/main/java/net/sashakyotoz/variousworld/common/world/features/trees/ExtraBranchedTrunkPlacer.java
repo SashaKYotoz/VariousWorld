@@ -5,7 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.LevelSimulatedReader;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
 import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacer;
@@ -33,7 +33,7 @@ public class ExtraBranchedTrunkPlacer extends TrunkPlacer {
 
     @Override
     public List<FoliagePlacer.FoliageAttachment> placeTrunk(
-            LevelSimulatedReader reader,
+            WorldGenLevel reader,
             BiConsumer<BlockPos, BlockState> trunkSetter,
             RandomSource random,
             int height,
@@ -41,7 +41,7 @@ public class ExtraBranchedTrunkPlacer extends TrunkPlacer {
             TreeConfiguration config
     ) {
         List<FoliagePlacer.FoliageAttachment> foliageAttachments = new ArrayList<>();
-        BlockState logState = config.trunkProvider.getState(random, origin);
+        BlockState logState = config.trunkProvider.getState(reader, random, origin);
         for (int y = 0; y < height; y++) {
             BlockPos pos = origin.above(y);
             trunkSetter.accept(pos, logState);

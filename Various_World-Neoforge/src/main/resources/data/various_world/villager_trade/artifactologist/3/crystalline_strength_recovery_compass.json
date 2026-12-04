@@ -1,0 +1,14 @@
+{
+  "wants": {
+    "id": "various_world:crystalline_strength"
+  },
+  "additional_wants": {
+    "id": "minecraft:echo_shard"
+  },
+  "gives": {
+    "id": "minecraft:recovery_compass"
+  },
+  "max_uses": 2,
+  "xp": 5,
+  "reputation_discount": 0.1
+}

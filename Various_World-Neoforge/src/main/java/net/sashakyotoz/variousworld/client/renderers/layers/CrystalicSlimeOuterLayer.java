@@ -1,4 +1,3 @@
-
 package net.sashakyotoz.variousworld.client.renderers.layers;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -25,7 +24,7 @@ public class CrystalicSlimeOuterLayer extends RenderLayer<CrystalicSlimeRenderSt
         boolean flag = renderState.appearsGlowing() && renderState.isInvisible;
         if (!renderState.isInvisible || flag) {
             int i = LivingEntityRenderer.getOverlayCoords(renderState, 0.0F);
-            nodeCollector.order(1).submitModel(this.model, renderState, poseStack, flag ? RenderTypes.outline(CrystalicSlimeRenderer.SLIME_LOCATION) : RenderTypes.entityTranslucent(CrystalicSlimeRenderer.SLIME_LOCATION), packedLight, i, -1, null, renderState.outlineColor, null);
+            nodeCollector.order(1).submitModel(this.model, renderState, poseStack, flag ? RenderTypes.outline(CrystalicSlimeRenderer.SLIME_LOCATION) : RenderTypes.entityTranslucent(CrystalicSlimeRenderer.SLIME_LOCATION), packedLight, i, renderState.outlineColor, null);
         }
     }
 }

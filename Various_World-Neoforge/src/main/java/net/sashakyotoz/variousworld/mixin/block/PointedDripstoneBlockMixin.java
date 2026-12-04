@@ -27,10 +27,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(PointedDripstoneBlock.class)
 public class PointedDripstoneBlockMixin {
 
-    @Inject(method = "createBlockStateDefinition", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/StateDefinition$Builder;add([Lnet/minecraft/world/level/block/state/properties/Property;)Lnet/minecraft/world/level/block/state/StateDefinition$Builder;"))
+    @Inject(method = "createBlockStateDefinition", at = @At("HEAD"))
     private void createBlockState(StateDefinition.Builder<Block, BlockState> builder, CallbackInfo ci) {
-        if (!((StateDefinitionAccess) builder).getProperties().containsKey(BlockUtils.RECLAMITE_SHARDED.getName()))
-            builder.add(BlockUtils.RECLAMITE_SHARDED);
+        builder.add(BlockUtils.RECLAMITE_SHARDED);
     }
 
     @WrapOperation(method = "<init>", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/PointedDripstoneBlock;registerDefaultState(Lnet/minecraft/world/level/block/state/BlockState;)V"))
@@ -38,24 +37,24 @@ public class PointedDripstoneBlockMixin {
         original.call(instance, blockState.setValue(BlockUtils.RECLAMITE_SHARDED, false));
     }
 
-    @Inject(method = "growStalactiteOrStalagmiteIfPossible", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "growStalactiteOrStalagmiteIfPossible(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;Lnet/minecraft/util/RandomSource;)V", at = @At("HEAD"), cancellable = true, require = 0)
     private static void grow(BlockState state, ServerLevel level, BlockPos pos, RandomSource random, CallbackInfo ci) {
         if (BlockUtils.isReclamited(state))
             ci.cancel();
     }
 
-    @Inject(method = "spawnDripParticle(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)V", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "spawnDripParticle(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)V", at = @At("HEAD"), cancellable = true, require = 0)
     private static void cancelLiquidDrop(Level level, BlockPos pos, BlockState state, CallbackInfo ci) {
         if (BlockUtils.isReclamited(state))
             ci.cancel();
     }
 
-    @Inject(method = "getStateForPlacement", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/PointedDripstoneBlock;calculateDripstoneThickness(Lnet/minecraft/world/level/LevelReader;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;Z)Lnet/minecraft/world/level/block/state/properties/DripstoneThickness;"))
+    @Inject(method = "getStateForPlacement(Lnet/minecraft/world/item/context/BlockPlaceContext;)Lnet/minecraft/world/level/block/state/BlockState;", at = @At("HEAD"), require = 0)
     private void generateDecorations(BlockPlaceContext context, CallbackInfoReturnable<BlockState> cir) {
         Level level = context.getLevel();
         BlockPos pos = context.getClickedPos();
         Direction direction = context.getNearestLookingVerticalDirection().getOpposite();
-        if (BlockUtils.isReclamited(context.getLevel().getBlockState(context.getClickedPos().relative(direction.getOpposite()))) && context.getLevel().isClientSide()) {
+        if (level.isClientSide() && BlockUtils.isReclamited(level.getBlockState(pos.relative(direction.getOpposite())))) {
             level.addParticle(new BlockParticleOption(ParticleTypes.BLOCK, VWBlocks.RECLAIMITE_CRYSTAL.get().defaultBlockState()), pos.getX(), pos.getY(), pos.getZ(), 0.0D, 0.0D, 0.0D);
             level.playLocalSound(pos, SoundEvents.MEDIUM_AMETHYST_BUD_BREAK, SoundSource.BLOCKS, 1, 1, true);
         }

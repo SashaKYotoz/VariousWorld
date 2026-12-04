@@ -1,0 +1,115 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "thickness": "tip_merge",
+        "vertical_direction": "down"
+      },
+      "apply": {
+        "model": "minecraft:block/pointed_dripstone_down_tip_merge"
+      }
+    },
+    {
+      "when": {
+        "thickness": "tip_merge",
+        "vertical_direction": "up"
+      },
+      "apply": {
+        "model": "minecraft:block/pointed_dripstone_up_tip_merge"
+      }
+    },
+    {
+      "when": {
+        "thickness": "tip",
+        "vertical_direction": "down"
+      },
+      "apply": {
+        "model": "minecraft:block/pointed_dripstone_down_tip"
+      }
+    },
+    {
+      "when": {
+        "thickness": "tip",
+        "vertical_direction": "up"
+      },
+      "apply": {
+        "model": "minecraft:block/pointed_dripstone_up_tip"
+      }
+    },
+    {
+      "when": {
+        "thickness": "frustum",
+        "vertical_direction": "down"
+      },
+      "apply": {
+        "model": "minecraft:block/pointed_dripstone_down_frustum"
+      }
+    },
+    {
+      "when": {
+        "thickness": "frustum",
+        "vertical_direction": "up"
+      },
+      "apply": {
+        "model": "minecraft:block/pointed_dripstone_up_frustum"
+      }
+    },
+    {
+      "when": {
+        "thickness": "middle",
+        "vertical_direction": "down"
+      },
+      "apply": {
+        "model": "minecraft:block/pointed_dripstone_down_middle"
+      }
+    },
+    {
+      "when": {
+        "thickness": "middle",
+        "vertical_direction": "up"
+      },
+      "apply": {
+        "model": "minecraft:block/pointed_dripstone_up_middle"
+      }
+    },
+    {
+      "when": {
+        "thickness": "base",
+        "vertical_direction": "down"
+      },
+      "apply": {
+        "model": "minecraft:block/pointed_dripstone_down_base"
+      }
+    },
+    {
+      "when": {
+        "thickness": "base",
+        "vertical_direction": "up"
+      },
+      "apply": {
+        "model": "minecraft:block/pointed_dripstone_up_base"
+      }
+    },
+    {
+      "when": {
+        "reclamite_sharded": "true",
+        "thickness": "tip",
+        "vertical_direction": "down"
+      },
+      "apply": {
+        "model": "various_world:block/reclaimite_crystal",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "reclamite_sharded": "true",
+        "thickness": "tip",
+        "vertical_direction": "up"
+      },
+      "apply": {
+        "model": "various_world:block/reclaimite_crystal"
+      }
+    }
+  ]
+}
